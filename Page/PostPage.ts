@@ -9,7 +9,9 @@ export class PostPage {
     private readonly profilePath: string,
     private readonly role: 'martianFan' | 'industryWorker' | 'vendor',
   ) {
-    this.postDialog = page.getByRole('dialog');
+    this.postDialog = page.getByRole('dialog').filter({
+      has: page.getByRole('textbox', { name: 'Post content' }),
+    });
   }
 
   private async openCreatePost(): Promise<void> {
@@ -88,9 +90,11 @@ export class PostPage {
       await expect(
         this.postDialog.getByText(/uploading/i).first(),
       ).toBeHidden({ timeout: 30_000 });
-      await this.postDialog
+      const submitButton = this.postDialog
         .getByRole('button', { name: 'Post', exact: true })
-        .click();
+        .first();
+      await expect(submitButton).toBeEnabled({ timeout: 60_000 });
+      await submitButton.click();
       return;
     }
 
@@ -173,6 +177,7 @@ export class PostPage {
       .fill(taggedPostData.statusText);
 
     if (this.role === 'martianFan') {
+      const imageCountBeforeUpload = await this.postDialog.locator('img').count();
       await this.postDialog
         .locator('input[type="file"]')
         .first()
@@ -181,12 +186,26 @@ export class PostPage {
           mimeType: postData.media.imageMimeType,
           buffer: imageBuffer,
         });
+      await expect
+        .poll(
+          () => this.postDialog.locator('img').count(),
+          { timeout: 60_000 },
+        )
+        .toBeGreaterThan(imageCountBeforeUpload);
       await expect(
         this.postDialog.getByText(/uploading/i).first(),
       ).toBeHidden({ timeout: 30_000 });
-      await this.postDialog
+
+      const statusInput = this.postDialog
+        .getByRole('textbox', { name: 'Post content' })
+        .first();
+      await statusInput.fill(taggedPostData.statusText);
+
+      const submitButton = this.postDialog
         .getByRole('button', { name: 'Post', exact: true })
-        .click({ force: true });
+        .first();
+      await expect(submitButton).toBeEnabled({ timeout: 60_000 });
+      await submitButton.click();
       return;
     }
 
@@ -229,9 +248,11 @@ export class PostPage {
       await expect(
         this.postDialog.getByText(/uploading/i).first(),
       ).toBeHidden({ timeout: 30_000 });
-      await this.postDialog
+      const submitButton = this.postDialog
         .getByRole('button', { name: 'Post', exact: true })
-        .click();
+        .first();
+      await expect(submitButton).toBeEnabled({ timeout: 60_000 });
+      await submitButton.click();
       return;
     }
 

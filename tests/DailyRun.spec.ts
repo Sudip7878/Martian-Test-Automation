@@ -3,8 +3,10 @@ import { DiscoverPage } from '../Page/DiscoverPage';
 import { InteractionPage } from '../Page/InteractionPage';
 import { LoginPage } from '../Page/LoginPage';
 import { PostPage } from '../Page/PostPage';
+import { PublicProfilePage } from '../Page/PublicProfilePage';
 import { interactionData } from '../utils/InteractionData';
 import { postRoles } from '../utils/PostData';
+import { PP_002_ROLES } from '../utils/PublicProfileData';
 import {
   expectPageAccessDenied,
   expectHomePage,
@@ -41,7 +43,7 @@ test.describe('LGMV — Vendor can log in', () => {
   });
 });
 
-test('Open Fan, Vendor and Industry public profiles', async ({ page }) => {
+test('PP-001: Open Fan, Vendor and Industry public profiles', async ({ page }) => {
   for (const envName of publicProfileEnvNames) {
     const publicProfileUrl = requiredHomeUrl(envName).toString();
     const response = await page.goto(publicProfileUrl);
@@ -53,6 +55,23 @@ test('Open Fan, Vendor and Industry public profiles', async ({ page }) => {
     ).toBe(true);
   }
 });
+
+for (const role of PP_002_ROLES) {
+  test(`PP-002: Check ${role.name} role, gallery albums and venue favorites`, async ({ page }) => {
+    test.setTimeout(90_000);
+
+    const loginPage = new LoginPage(page);
+    await loginPage.open();
+    await loginPage.login(role.login.username, role.login.password);
+    await expectHomePage(page, role.homeUrlEnvName);
+
+    const publicProfilePage = new PublicProfilePage(page);
+    await publicProfilePage.openPublicProfileFromAccountMenu(role.privateProfilePath);
+    await publicProfilePage.expectPublicProfile(role.handle);
+    await publicProfilePage.openFavoritePlaces(role.handle);
+    await publicProfilePage.openGallery(role.handle);
+  });
+}
 
 for (const role of postRoles) {
   test(`Create Tagged post as ${role.name}`, async ({ page }) => {
@@ -132,6 +151,8 @@ test.describe('LGMIO — Industry worker can log in', () => {
 });
 
 test('Check role permissions and direct API access', async ({ page }) => {
+  test.setTimeout(120_000);
+
   const loginPage = new LoginPage(page);
   await loginPage.open();
   await loginPage.login(
