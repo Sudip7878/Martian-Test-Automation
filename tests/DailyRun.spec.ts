@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { DiscoverPage } from '../Page/DiscoverPage';
+import { EventPage } from '../Page/EventPage';
 import { InteractionPage } from '../Page/InteractionPage';
 import { LoginPage } from '../Page/LoginPage';
 import { PostPage } from '../Page/PostPage';
@@ -148,6 +149,26 @@ test.describe('LGMIO — Industry worker can log in', () => {
 
     await expectHomePage(page, 'INDUSTRY_WORKER_HOME_URL');
   });
+});
+
+test('Create/view an Event', async ({ page }) => {
+  test.setTimeout(120_000);
+
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.login(
+    loginData.industryWorker.username,
+    loginData.industryWorker.password,
+  );
+  await expectHomePage(page, 'INDUSTRY_WORKER_HOME_URL');
+
+  const eventPage = new EventPage(page);
+  await eventPage.openEvents();
+  await eventPage.createEvent();
+  await eventPage.completeBasics();
+  await eventPage.selectAudience();
+  await eventPage.continueToPreview();
+  await eventPage.publishEvent();
 });
 
 test('Check role permissions and direct API access', async ({ page }) => {
