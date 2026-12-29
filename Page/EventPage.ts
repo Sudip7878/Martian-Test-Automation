@@ -17,8 +17,10 @@ export class EventPage {
     ).toBeVisible();
   }
 
-  async completeBasics(): Promise<void> {
-    await this.fillField(/event name|event title|title/i, 'Daily Run Food & Music Event');
+  async completeBasics(
+    eventTitle = 'Daily Run Food & Music Event',
+  ): Promise<void> {
+    await this.fillField(/event name|event title|title/i, eventTitle);
     await this.fillField(/description/i, 'Join us for great food and music.');
 
     const imageBytes = await this.generateFoodImage();
@@ -68,18 +70,26 @@ export class EventPage {
     await expect(this.page.getByText(/step 3 of 4/i)).toBeVisible();
   }
 
+  async selectFanAudience(): Promise<void> {
+    await this.page.getByText('Fans', { exact: true }).click();
+    await this.page.getByRole('button', { name: /continue/i }).click();
+    await expect(this.page.getByText(/step 3 of 4/i)).toBeVisible();
+  }
+
   async continueToPreview(): Promise<void> {
     await this.page.getByRole('button', { name: /continue to preview/i }).click();
     await expect(this.page.getByText(/step 4 of 4/i)).toBeVisible();
   }
 
-  async publishEvent(): Promise<void> {
+  async publishEvent(
+    eventTitle = 'Daily Run Food & Music Event',
+  ): Promise<void> {
     await this.page.getByRole('button', { name: /publish event/i }).click();
     await expect(this.page.getByText('Event Saved', { exact: true })).toBeVisible({
       timeout: 30_000,
     });
     await expect(
-      this.page.getByText('Daily Run Food & Music Event', { exact: true }),
+      this.page.getByText(eventTitle, { exact: true }),
     ).toBeVisible({ timeout: 30_000 });
   }
 

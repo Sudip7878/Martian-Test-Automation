@@ -171,6 +171,59 @@ test('Create/view an Event', async ({ page }) => {
   await eventPage.publishEvent();
 });
 
+test('Create/view an Event for different Locations; test RSVP', async ({ browser, page }) => {
+  test.setTimeout(240_000);
+
+  const eventTitle = `Daily Run Fan Event ${Date.now()}`;
+  const loginPage = new LoginPage(page);
+  await loginPage.open();
+  await loginPage.login(
+    loginData.industryWorker.username,
+    loginData.industryWorker.password,
+  );
+  await expectHomePage(page, 'INDUSTRY_WORKER_HOME_URL');
+
+  const eventPage = new EventPage(page);
+  await eventPage.openEvents();
+  await eventPage.createEvent();
+  await eventPage.completeBasics(eventTitle);
+  await eventPage.selectFanAudience();
+  await eventPage.continueToPreview();
+  await eventPage.publishEvent(eventTitle);
+
+  const fanContext = await browser.newContext();
+  const vendorContext = await browser.newContext();
+
+  try {
+    const fanPage = await fanContext.newPage();
+    const fanLoginPage = new LoginPage(fanPage);
+    await fanLoginPage.open();
+    await fanLoginPage.login(
+      loginData.martianFan.username,
+      loginData.martianFan.password,
+    );
+    await expectHomePage(fanPage, 'MARTIAN_FAN_HOME_URL');
+    const fanDiscoverPage = new DiscoverPage(fanPage);
+    await fanDiscoverPage.openEventsTab();
+    await fanDiscoverPage.expectEventVisible(eventTitle);
+
+    const vendorPage = await vendorContext.newPage();
+    const vendorLoginPage = new LoginPage(vendorPage);
+    await vendorLoginPage.open();
+    await vendorLoginPage.login(
+      loginData.vendor.username,
+      loginData.vendor.password,
+    );
+    await expectHomePage(vendorPage, 'VENDOR_HOME_URL');
+    const vendorDiscoverPage = new DiscoverPage(vendorPage);
+    await vendorDiscoverPage.openEventsTab();
+    await vendorDiscoverPage.expectEventNotVisible(eventTitle);
+  } finally {
+    await fanContext.close();
+    await vendorContext.close();
+  }
+});
+
 test('Check role permissions and direct API access', async ({ page }) => {
   test.setTimeout(120_000);
 

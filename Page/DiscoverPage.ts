@@ -20,6 +20,24 @@ export class DiscoverPage {
 		await this.page.goto('/');
 	}
 
+	async openEventsTab(): Promise<void> {
+		await this.page
+			.getByRole('link', { name: 'Discover', exact: true })
+			.first()
+			.click();
+		await this.page.getByRole('tab', { name: /events/i }).click();
+	}
+
+	async expectEventVisible(eventTitle: string): Promise<void> {
+		await expect(this.page.getByText(eventTitle, { exact: true })).toBeVisible({
+			timeout: 30_000,
+		});
+	}
+
+	async expectEventNotVisible(eventTitle: string): Promise<void> {
+		await expect(this.page.getByText(eventTitle, { exact: true })).toHaveCount(0);
+	}
+
 	async searchByCategory(category: string, searchTerm: string): Promise<void> {
 		await this.page.getByRole('tab', { name: category }).click();
 		await this.searchInput.fill(searchTerm);
